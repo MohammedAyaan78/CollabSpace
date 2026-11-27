@@ -18,18 +18,37 @@ class ApiService {
       headers['Authorization'] = `Bearer ${token}`;
     }
 
-    const response = await fetch(`${API_BASE}${endpoint}`, {
-      ...options,
-      headers,
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.error || 'Request failed');
+    let response: Response;
+    try {
+      response = await fetch(`${API_BASE}${endpoint}`, {
+        ...options,
+        headers,
+      });
+    } catch (networkErr: any) {
+      throw new Error(`Unable to connect to CollabSpace server (${API_BASE}). Please check your connection or backend server status.`);
     }
 
-    return data as T;
+    const text = await response.text();
+    let data: any = null;
+
+    if (text && text.trim().length > 0) {
+      try {
+        data = JSON.parse(text);
+      } catch {
+        // If the response is HTML or non-JSON (e.g. from a Vercel 404/rewrite or proxy error)
+        if (!response.ok) {
+          throw new Error(`Server returned HTTP ${response.status}: ${response.statusText || 'Error'}`);
+        }
+        throw new Error('Received non-JSON response from server. Check backend URL configuration.');
+      }
+    }
+
+    if (!response.ok) {
+      const errorMsg = data?.error || data?.message || `Request failed with status ${response.status}`;
+      throw new Error(errorMsg);
+    }
+
+    return (data || {}) as T;
   }
 
   // Auth
