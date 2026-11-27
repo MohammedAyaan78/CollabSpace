@@ -146,8 +146,14 @@ export const TipTapEditor: React.FC<Props> = ({
   // Yjs WebSocket & Awareness Provider
   useEffect(() => {
     const token = localStorage.getItem('nexvia_auth_token') || '';
-    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const wsUrl = `${protocol}//${window.location.hostname}:4000/ws`;
+    const wsBase = import.meta.env.VITE_WS_URL;
+    let wsUrl: string;
+    if (wsBase) {
+      wsUrl = wsBase.startsWith('ws') ? `${wsBase}/ws` : `wss://${wsBase}/ws`;
+    } else {
+      const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+      wsUrl = `${protocol}//${window.location.hostname}:4000/ws`;
+    }
 
     const ydoc = new Y.Doc();
     ydocRef.current = ydoc;
