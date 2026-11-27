@@ -1,0 +1,205 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --bg-main: #FAFAFA;
+    --card-main: #FFFFFF;
+    --text-primary: #18181B;
+    --text-muted: #71717A;
+    --border-subtle: #E8E8EC;
+  }
+
+  body {
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(161, 161, 170, 0.3);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(161, 161, 170, 0.5);
+}
+
+/* TipTap Editor - Notion & Craft Style */
+.ProseMirror {
+  outline: none;
+  min-height: 550px;
+  font-size: 15px;
+  line-height: 1.7;
+  color: #18181B;
+}
+
+.ProseMirror p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  color: #A1A1AA;
+  pointer-events: none;
+  height: 0;
+}
+
+.ProseMirror h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.25;
+  margin-top: 1.75rem;
+  margin-bottom: 0.6rem;
+  color: #18181B;
+  letter-spacing: -0.02em;
+}
+
+.ProseMirror h2 {
+  font-size: 1.45rem;
+  font-weight: 600;
+  line-height: 1.35;
+  margin-top: 1.4rem;
+  margin-bottom: 0.5rem;
+  color: #27272A;
+  letter-spacing: -0.01em;
+}
+
+.ProseMirror h3 {
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1.4;
+  margin-top: 1.2rem;
+  margin-bottom: 0.4rem;
+  color: #3F3F46;
+}
+
+.ProseMirror p {
+  margin-top: 0.4rem;
+  margin-bottom: 0.4rem;
+}
+
+.ProseMirror blockquote {
+  border-left: 2.5px solid #364BEB;
+  padding-left: 1rem;
+  margin: 1rem 0;
+  font-style: italic;
+  color: #52525B;
+}
+
+.ProseMirror pre {
+  background: #F4F4F6;
+  color: #18181B;
+  font-family: 'JetBrains Mono', monospace;
+  padding: 0.85rem 1.15rem;
+  border-radius: 8px;
+  border: 1px solid #E8E8EC;
+  margin: 1rem 0;
+  overflow-x: auto;
+  font-size: 13px;
+}
+
+.ProseMirror code {
+  background: #F4F4F6;
+  color: #364BEB;
+  font-family: 'JetBrains Mono', monospace;
+  padding: 0.15rem 0.35rem;
+  border-radius: 4px;
+  font-size: 0.9em;
+  border: 1px solid #E8E8EC;
+}
+
+.ProseMirror ul[data-type="taskList"] {
+  list-style: none;
+  padding: 0;
+  margin: 0.5rem 0;
+}
+
+.ProseMirror ul[data-type="taskList"] li {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: 0.35rem;
+}
+
+.ProseMirror ul[data-type="taskList"] li > label {
+  margin-right: 0.6rem;
+  user-select: none;
+  margin-top: 0.25rem;
+}
+
+.ProseMirror ul[data-type="taskList"] li > div {
+  flex: 1 1 auto;
+}
+
+.ProseMirror ul:not([data-type="taskList"]) {
+  list-style-type: disc;
+  padding-left: 1.4rem;
+  margin: 0.5rem 0;
+}
+
+.ProseMirror ol {
+  list-style-type: decimal;
+  padding-left: 1.4rem;
+  margin: 0.5rem 0;
+}
+
+.ProseMirror table {
+  border-collapse: collapse;
+  margin: 1.5rem 0;
+  width: 100%;
+  overflow-x: auto;
+  display: block;
+}
+
+.ProseMirror th,
+.ProseMirror td {
+  border: 1px solid #E4E4E7;
+  padding: 8px 12px;
+  vertical-align: top;
+  font-size: 14px;
+}
+
+.ProseMirror th {
+  background-color: #F8F9FA;
+  font-weight: 600;
+  color: #27272A;
+}
+
+.ProseMirror hr {
+  border: none;
+  border-top: 1px solid #E8E8EC;
+  margin: 1.75rem 0;
+}
+
+/* Collaborative Cursor Caret */
+.collaboration-cursor__caret {
+  position: relative;
+  margin-left: -1px;
+  margin-right: -1px;
+  border-left: 2px solid;
+  border-right: 0;
+  word-break: normal;
+  pointer-events: none;
+}
+
+.collaboration-cursor__label {
+  position: absolute;
+  top: -1.35em;
+  left: -2px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: normal;
+  user-select: none;
+  color: white;
+  padding: 1px 6px;
+  border-radius: 4px;
+  white-space: nowrap;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+  pointer-events: none;
+}

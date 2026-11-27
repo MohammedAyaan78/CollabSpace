@@ -1,0 +1,224 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              String               @id @default(cuid())
+  email           String               @unique
+  password        String
+  name            String
+  avatarUrl       String?
+  color           String               @default("#6366F1")
+  jobTitle        String?
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+
+  ownedWorkspaces Workspace[]          @relation("WorkspaceOwner")
+  memberships     WorkspaceMember[]
+  permissions     DocumentPermission[]
+  createdVersions DocumentVersion[]
+  authoredComments Comment[]           @relation("CommentAuthor")
+  resolvedComments Comment[]           @relation("CommentResolver")
+  commentReplies  CommentReply[]
+  sentInvitations Invitation[]
+  notifications   Notification[]
+  activityLogs    ActivityLog[]
+
+  @@index([email])
+}
+
+model Workspace {
+  id          String            @id @default(cuid())
+  name        String
+  slug        String            @unique
+  description String?
+  icon        String            @default("🚀")
+  ownerId     String
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  owner       User              @relation("WorkspaceOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  members     WorkspaceMember[]
+  documents   Document[]
+  invitations Invitation[]
+  activityLogs ActivityLog[]
+
+  @@index([ownerId])
+  @@index([slug])
+}
+
+model WorkspaceMember {
+  id          String    @id @default(cuid())
+  workspaceId String
+  userId      String
+  role        String    @default("MEMBER") // OWNER, ADMIN, MEMBER, GUEST
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, userId])
+  @@index([workspaceId])
+  @@index([userId])
+}
+
+model Document {
+  id             String               @id @default(cuid())
+  workspaceId    String
+  parentId       String?
+  title          String               @default("Untitled")
+  icon           String?              @default("📄")
+  coverUrl       String?
+  content        String?
+  yDocState      String?              // Base64 encoded Yjs CRDT binary snapshot
+  isArchived     Boolean              @default(false)
+  isStarred      Boolean              @default(false)
+  isPublic       Boolean              @default(false)
+  publicRole     String               @default("VIEW") // VIEW, COMMENT, EDIT
+  lastEditedById String?
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+
+  workspace      Workspace            @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  parent         Document?            @relation("DocHierarchy", fields: [parentId], references: [id], onDelete: SetNull)
+  children       Document[]           @relation("DocHierarchy")
+  permissions    DocumentPermission[]
+  versions       DocumentVersion[]
+  comments       Comment[]
+  activityLogs   ActivityLog[]
+
+  @@index([workspaceId])
+  @@index([parentId])
+  @@index([isStarred])
+  @@index([isArchived])
+}
+
+model DocumentPermission {
+  id         String   @id @default(cuid())
+  documentId String
+  userId     String
+  role       String   @default("VIEW") // VIEW, COMMENT, EDIT
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  document   Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([documentId, userId])
+  @@index([documentId])
+  @@index([userId])
+}
+
+model DocumentVersion {
+  id            String   @id @default(cuid())
+  documentId    String
+  createdById   String
+  title         String
+  content       String?
+  yDocState     String?
+  changeSummary String?
+  createdAt     DateTime @default(now())
+
+  document      Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  createdBy     User     @relation(fields: [createdById], references: [id], onDelete: Cascade)
+
+  @@index([documentId])
+  @@index([createdById])
+}
+
+model Comment {
+  id           String         @id @default(cuid())
+  documentId   String
+  authorId     String
+  blockId      String?
+  selectedText String?
+  content      String
+  isResolved   Boolean        @default(false)
+  resolvedById String?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  document     Document       @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  author       User           @relation("CommentAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+  resolvedBy   User?          @relation("CommentResolver", fields: [resolvedById], references: [id], onDelete: SetNull)
+  replies      CommentReply[]
+
+  @@index([documentId])
+  @@index([authorId])
+  @@index([isResolved])
+}
+
+model CommentReply {
+  id        String   @id @default(cuid())
+  commentId String
+  authorId  String
+  content   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  comment   Comment  @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([commentId])
+  @@index([authorId])
+}
+
+model Invitation {
+  id          String    @id @default(cuid())
+  workspaceId String
+  inviterId   String
+  email       String
+  role        String    @default("MEMBER")
+  token       String    @unique
+  status      String    @default("PENDING") // PENDING, ACCEPTED, DECLINED
+  expiresAt   DateTime
+  createdAt   DateTime  @default(now())
+
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  inviter     User      @relation(fields: [inviterId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId])
+  @@index([email])
+  @@index([token])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  type      String   // INVITATION, COMMENT, MENTION, DOCUMENT_UPDATE
+  title     String
+  message   String
+  link      String?
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([isRead])
+}
+
+model ActivityLog {
+  id          String    @id @default(cuid())
+  workspaceId String
+  documentId  String?
+  userId      String
+  action      String
+  details     String?
+  createdAt   DateTime  @default(now())
+
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  document    Document? @relation(fields: [documentId], references: [id], onDelete: SetNull)
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId])
+  @@index([documentId])
+  @@index([userId])
+}
+
