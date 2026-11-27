@@ -75,6 +75,17 @@ app.use('/api/notifications', notificationRoutes);
 // Central Error Handler
 app.use(errorHandler);
 
+// In production, serve frontend client if built
+import path from 'path';
+const clientDist = path.join(__dirname, '../../client/dist');
+app.use(express.static(clientDist));
+app.get('*', (req, res, next) => {
+  if (req.path.startsWith('/api') || req.path.startsWith('/ws')) return next();
+  res.sendFile(path.join(clientDist, 'index.html'), (err) => {
+    if (err) next();
+  });
+});
+
 // Create HTTP and WebSocket Server
 const server = http.createServer(app);
 setupWebSocketServer(server);

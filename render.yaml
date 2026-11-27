@@ -1,0 +1,34 @@
+services:
+  - type: web
+    name: collabspace
+    runtime: node
+    plan: free
+    buildCommand: npm run install:all && npm run build
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: collabspace-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: collabspace-redis
+          property: connectionString
+
+databases:
+  - name: collabspace-db
+    plan: free
+    databaseName: collabspace
+    user: collabspace_user
+
+  - type: redis
+    name: collabspace-redis
+    plan: free
+    ipAllowList: []
