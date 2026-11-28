@@ -1,7 +1,7 @@
-# Nexvia — Real-Time Collaborative Workspace
+# CollabSpace — Real-Time Collaborative Workspace
 
-> **"One Workspace. Infinite Collaboration."**  
-> *FS-02 Project #1: Real-Time Collaborative Workspace (Notion/Figma Style)*
+> **"Great work happens together."**  
+> *Real-Time Collaborative Workspace (Notion/Figma Style)*
 
 [![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=flat&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![React 18](https://img.shields.io/badge/React-18-61DAFB?style=flat&logo=react&logoColor=black)](https://react.dev/)
